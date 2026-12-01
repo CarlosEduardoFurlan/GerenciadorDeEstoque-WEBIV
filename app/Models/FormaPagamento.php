@@ -27,4 +27,9 @@ class FormaPagamento extends Model
             ->orderBy('dia')
             ->orderBy('id');
     }
+
+    public function compras(): HasMany
+    {
+        return $this->hasMany(Compra::class);
+    }
 }

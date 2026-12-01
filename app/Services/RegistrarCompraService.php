@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Compra;
+use App\Models\ContaPagar;
+use App\Models\FormaPagamento;
+use App\Models\Produto;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use LogicException;
+
+class RegistrarCompraService
+{
+    public function executar(array $dados): Compra
+    {
+        return DB::transaction(function () use ($dados): Compra {
+            $formaPagamento = FormaPagamento::with('itens')->findOrFail($dados['forma_pagamento_id']);
+            $itens = $dados['itens'];
+            $produtoIds = array_column($itens, 'produto_id');
+
+            if (count($produtoIds) !== count(array_unique($produtoIds))) {
+                throw new LogicException('Uma compra não pode repetir produtos.');
+            }
+
+            if (count($itens) !== $formaPagamento->itens->count()) {
+                throw new LogicException('A quantidade de itens deve ser igual ao número de parcelas.');
+            }
+
+            $produtos = Produto::query()
+                ->whereIn('id', $produtoIds)
+                ->lockForUpdate()
+                ->get()
+                ->keyBy('id');
+
+            $valorTotalCentavos = 0;
+            $itensCalculados = [];
+
+            foreach ($itens as $item) {
+                $produto = $produtos->get($item['produto_id']);
+                if (! $produto) {
+                    throw new LogicException('Produto da compra não encontrado.');
+                }
+
+                $unitarioCentavos = self::centavos($item['valor_unitario']);
+                $totalItemCentavos = $unitarioCentavos * (int) $item['quantidade'];
+                $valorTotalCentavos += $totalItemCentavos;
+                $itensCalculados[] = [$produto, $item, $unitarioCentavos, $totalItemCentavos];
+            }
+
+            $compra = Compra::create([
+                'documento' => $dados['documento'],
+                'fornecedor_id' => $dados['fornecedor_id'],
+                'data' => $dados['data'],
+                'forma_pagamento_id' => $formaPagamento->id,
+                'valor' => self::formatarCentavos($valorTotalCentavos),
+            ]);
+
+            foreach ($itensCalculados as [$produto, $item, $unitarioCentavos, $totalItemCentavos]) {
+                $compra->itens()->create([
+                    'produto_id' => $produto->id,
+                    'quantidade' => $item['quantidade'],
+                    'valor_unitario' => self::formatarCentavos($unitarioCentavos),
+                    'valor_total' => self::formatarCentavos($totalItemCentavos),
+                ]);
+
+                $produto->update([
+                    'valor_compra' => self::formatarCentavos($unitarioCentavos),
+                    'quantidade_estoque' => $produto->quantidade_estoque + (int) $item['quantidade'],
+                ]);
+            }
+
+            $valorAlocado = 0;
+            foreach ($formaPagamento->itens as $indice => $itemForma) {
+                $valorParcela = $indice === $formaPagamento->itens->count() - 1
+                    ? $valorTotalCentavos - $valorAlocado
+                    : intdiv($valorTotalCentavos * self::centavos($itemForma->porcentagem), 10000);
+                $valorAlocado += $valorParcela;
+
+                ContaPagar::create([
+                    'documento' => $compra->documento,
+                    'fornecedor_id' => $compra->fornecedor_id,
+                    'compra_id' => $compra->id,
+                    'data_vencimento' => Carbon::parse($compra->data)->addDays($itemForma->dia)->toDateString(),
+                    'valor' => self::formatarCentavos($valorParcela),
+                    'situacao' => 'Pendente',
+                ]);
+            }
+
+            return $compra->load(['itens.produto', 'contasPagar']);
+        });
+    }
+
+    private static function centavos(string|int|float $valor): int
+    {
+        $normalizado = str_replace(',', '.', (string) $valor);
+        [$inteiro, $decimal] = array_pad(explode('.', $normalizado, 2), 2, '0');
+
+        return ((int) $inteiro * 100) + (int) str_pad(substr($decimal, 0, 2), 2, '0');
+    }
+
+    private static function formatarCentavos(int $valor): string
+    {
+        return sprintf('%d.%02d', intdiv($valor, 100), $valor % 100);
+    }
+}
