@@ -18,7 +18,7 @@
                     <th class="text-end">Valor de compra</th>
                     <th class="text-end">Valor de venda</th>
                     <th class="text-center">Estoque</th>
-                    <th class="text-center">Arquivo</th>
+                    <th class="text-center">Imagem</th>
                     <th class="text-center">Ações</th>
                 </tr>
             </thead>
@@ -38,16 +38,18 @@
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     class="btn btn-outline-secondary btn-sm"
-                                    aria-label="Abrir arquivo de {{ $produto->descricao }}"
+                                    aria-label="Abrir imagem de {{ $produto->descricao }}"
                                 >
-                                    @if ($produto->arquivoEhImagem())
-                                        <i class="bi bi-image"></i> Imagem
-                                    @else
-                                        <i class="bi bi-file-earmark-pdf"></i> PDF
-                                    @endif
+                                    <img
+                                        src="{{ route('produtos.arquivo', $produto) }}"
+                                        alt="Pré-visualização de {{ $produto->descricao }}"
+                                        class="rounded"
+                                        style="width: 42px; height: 42px; object-fit: cover;"
+                                    >
+                                    <span class="visually-hidden">Imagem</span>
                                 </a>
                             @else
-                                <span class="text-muted small">Sem arquivo</span>
+                                <span class="text-muted small">Sem imagem</span>
                             @endif
                         </td>
                         <td>
@@ -77,7 +79,11 @@
         </table>
     </div>
 
-    <div class="mt-3">
-        {{ $produtos->links('pagination::bootstrap-5') }}
+    <div class="mt-3 d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-2">
+        <div class="text-muted small">
+            Mostrando {{ $produtos->firstItem() ?? 0 }} a {{ $produtos->lastItem() ?? 0 }} de {{ $produtos->total() }} resultados
+        </div>
+
+        {{ $produtos->links('pagination.produtos') }}
     </div>
 @endsection

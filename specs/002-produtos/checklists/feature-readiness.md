@@ -9,7 +9,7 @@
 ## Completude e Clareza dos Requisitos
 
 - [x] CHK001 Todos os campos obrigatórios do produto (`descricao`, `valor_compra`, `valor_venda`, `categoria`, `quantidade_estoque`) e o anexo opcional estão especificados com regras de validação claras? [Completeness, Spec §FR-001, §FR-002]
-- [x] CHK002 Os formatos permitidos (JPG, JPEG, PNG, WEBP, PDF) e o limite máximo de tamanho (2 MB) do upload de arquivo estão definidos sem ambiguidade? [Clarity, Spec §FR-004]
+- [x] CHK002 Os formatos permitidos (JPG, JPEG, PNG, WEBP) e o limite máximo de tamanho (2 MB) do upload de imagem estão definidos sem ambiguidade? [Clarity, Spec §FR-004]
 - [x] CHK003 O comportamento de preenchimento de `valor_venda` e sua integração com o recálculo pela margem da categoria (Spec 001) estão documentados sem conflitos? [Consistency, Spec §FR-003, §FR-010]
 - [x] CHK004 Os limites de escopo excluindo Specs futuras (005, 006, 008, 010–012) estão explicitamente delimitados? [Completeness, Spec §FR-013]
 

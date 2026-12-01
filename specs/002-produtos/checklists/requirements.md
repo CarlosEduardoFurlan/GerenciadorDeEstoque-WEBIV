@@ -31,5 +31,5 @@
 
 ## Notes
 
-- Clarifications resolved in session 2026-11-30: optional upload accepting JPG, JPEG, PNG, WEBP and PDF up to 2 MB with preserve/replace/remove lifecycle; `valor_compra` and `valor_venda` required positive monetary values with UI suggestion based on category margin and full integration with Spec 001 recalculation.
+- Clarifications resolved in session 2026-11-30: optional image upload accepting JPG, JPEG, PNG and WEBP up to 2 MB with preview and preserve/replace/remove lifecycle; `valor_compra` and `valor_venda` required positive monetary values with UI suggestion based on category margin and full integration with Spec 001 recalculation.
 - All checklist items pass. Specification is ready for planning (`$speckit-plan`).

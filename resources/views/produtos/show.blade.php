@@ -40,7 +40,7 @@
         <dt class="col-sm-3">Quantidade em estoque</dt>
         <dd class="col-sm-9">{{ $produto->quantidade_estoque }}</dd>
 
-        <dt class="col-sm-3">Arquivo anexado</dt>
+        <dt class="col-sm-3">Imagem anexada</dt>
         <dd class="col-sm-9">
             @if ($produto->possuiArquivo())
                 <div class="d-flex flex-column gap-2">
@@ -48,7 +48,7 @@
                         <div>
                             <img
                                 src="{{ route('produtos.arquivo', $produto) }}"
-                                alt="Arquivo do produto {{ $produto->descricao }}"
+                                alt="Pré-visualização da imagem de {{ $produto->descricao }}"
                                 class="img-thumbnail"
                                 style="max-width: 280px; max-height: 280px; object-fit: contain;"
                             >
@@ -61,12 +61,12 @@
                             rel="noopener noreferrer"
                             class="btn btn-outline-primary btn-sm"
                         >
-                            <i class="bi bi-box-arrow-up-right"></i> Abrir / baixar arquivo ({{ $produto->nomeArquivo() }})
+                            <i class="bi bi-box-arrow-up-right"></i> Abrir imagem ({{ $produto->nomeArquivo() }})
                         </a>
                     </div>
                 </div>
             @else
-                <span class="text-muted">Nenhum arquivo anexado.</span>
+                <span class="text-muted">Nenhuma imagem anexada.</span>
             @endif
         </dd>
     </dl>

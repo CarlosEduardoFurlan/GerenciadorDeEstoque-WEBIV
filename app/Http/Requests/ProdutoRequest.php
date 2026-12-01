@@ -23,7 +23,7 @@ class ProdutoRequest extends FormRequest
             'valor_venda' => ['required', 'numeric', 'gt:0', 'max:9999999999.99', 'decimal:0,2'],
             'categoria_id' => ['required', 'integer', 'exists:categoria,id'],
             'quantidade_estoque' => ['required', 'integer', 'min:0'],
-            'arquivo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp,pdf', 'max:2048'],
+            'arquivo' => ['nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
             'remover_arquivo' => ['nullable', 'boolean'],
         ];
     }
@@ -53,7 +53,7 @@ class ProdutoRequest extends FormRequest
             'quantidade_estoque.integer' => 'A quantidade em estoque deve ser um número inteiro.',
             'quantidade_estoque.min' => 'A quantidade em estoque não pode ser negativa.',
             'arquivo.file' => 'O anexo enviado deve ser um arquivo válido.',
-            'arquivo.mimes' => 'O arquivo deve estar no formato JPG, JPEG, PNG, WEBP ou PDF.',
+            'arquivo.mimes' => 'A imagem deve estar no formato JPG, JPEG, PNG ou WEBP.',
             'arquivo.max' => 'O arquivo deve ter no máximo 2 MB.',
             'remover_arquivo.boolean' => 'Opção inválida para remoção de arquivo.',
         ];

@@ -45,14 +45,6 @@ class ProdutoTest extends TestCase
         return UploadedFile::fake()->createWithContent($nome, $png1x1);
     }
 
-    private function arquivoPdfValido(string $nome = 'ficha.pdf'): UploadedFile
-    {
-        return UploadedFile::fake()->createWithContent(
-            $nome,
-            "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF"
-        );
-    }
-
     public function test_rotas_de_produtos_e_arquivo_exigem_autenticacao(): void
     {
         $produto = $this->criarProduto();
@@ -103,7 +95,7 @@ class ProdutoTest extends TestCase
         ]);
     }
 
-    public function test_usuario_autenticado_pode_cadastrar_produto_com_imagem_e_pdf_no_storage(): void
+    public function test_usuario_autenticado_pode_cadastrar_produto_com_imagem_no_storage(): void
     {
         Storage::fake('public');
 
@@ -124,18 +116,19 @@ class ProdutoTest extends TestCase
         $this->assertStringStartsWith('produtos/', $produtoImagem->arquivo);
         Storage::disk('public')->assertExists($produtoImagem->arquivo);
 
-        $this->actingAs($user)->post('/produtos', [
+        $response = $this->actingAs($user)->post('/produtos', [
             'descricao' => 'Máquina de Café',
             'valor_compra' => '800.00',
             'valor_venda' => '1040.00',
             'categoria_id' => $categoria->id,
             'quantidade_estoque' => 3,
-            'arquivo' => $this->arquivoPdfValido('manual.pdf'),
-        ])->assertRedirect(route('produtos.index'));
+            'arquivo' => $this->arquivoPngValido('maquina.png'),
+        ]);
 
-        $produtoPdf = Produto::where('descricao', 'Máquina de Café')->firstOrFail();
-        $this->assertNotNull($produtoPdf->arquivo);
-        Storage::disk('public')->assertExists($produtoPdf->arquivo);
+        $response->assertRedirect(route('produtos.index'));
+        $produtoImagem = Produto::where('descricao', 'Máquina de Café')->firstOrFail();
+        $this->assertNotNull($produtoImagem->arquivo);
+        Storage::disk('public')->assertExists($produtoImagem->arquivo);
     }
 
     public function test_cadastro_rejeita_dados_invalidos_e_nao_persiste_registro(): void
@@ -216,6 +209,30 @@ class ProdutoTest extends TestCase
         $this->assertSame([], Storage::disk('public')->allFiles('produtos'));
     }
 
+    public function test_cadastro_rejeita_pdf(): void
+    {
+        Storage::fake('public');
+
+        $user = User::factory()->create();
+        $categoria = $this->criarCategoria();
+
+        $this->actingAs($user)
+            ->from('/produtos/novo')
+            ->post('/produtos', [
+                'descricao' => 'Produto com PDF',
+                'valor_compra' => '20.00',
+                'valor_venda' => '26.00',
+                'categoria_id' => $categoria->id,
+                'quantidade_estoque' => 5,
+                'arquivo' => UploadedFile::fake()->create('manual.pdf', 10, 'application/pdf'),
+            ])
+            ->assertRedirect('/produtos/novo')
+            ->assertSessionHasErrors('arquivo');
+
+        $this->assertDatabaseCount('produto', 0);
+        $this->assertSame([], Storage::disk('public')->allFiles('produtos'));
+    }
+
     public function test_listagem_exibe_estado_vazio_e_pagina_de_dez_em_dez(): void
     {
         $user = User::factory()->create();
@@ -223,7 +240,10 @@ class ProdutoTest extends TestCase
         $this->actingAs($user)
             ->get('/produtos')
             ->assertOk()
-            ->assertSee('Nenhum produto cadastrado.');
+            ->assertSee('Nenhum produto cadastrado.')
+            ->assertSee('Mostrando 0 a 0 de 0 resultados')
+            ->assertSee('aria-label="Página anterior"', false)
+            ->assertDontSee('Showing');
 
         $categoria = $this->criarCategoria();
 
@@ -239,11 +259,14 @@ class ProdutoTest extends TestCase
         $pagina1->assertSee('Produto 01');
         $pagina1->assertSee('Bebidas');
         $pagina1->assertDontSee('Produto 11');
+        $pagina1->assertSee('Mostrando 1 a 10 de 11 resultados');
+        $pagina1->assertDontSee('Showing');
 
         $pagina2 = $this->actingAs($user)->get('/produtos?page=2');
         $pagina2->assertOk();
         $pagina2->assertViewHas('produtos', fn ($itens) => $itens->count() === 1);
         $pagina2->assertSee('Produto 11');
+        $pagina2->assertSee('Mostrando 11 a 11 de 11 resultados');
     }
 
     public function test_usuario_autenticado_visualiza_detalhes_e_acessa_arquivo(): void
@@ -268,7 +291,8 @@ class ProdutoTest extends TestCase
             ->assertSee('Informática')
             ->assertSee('R$ 200,00')
             ->assertSee('R$ 250,00')
-            ->assertSee(basename($caminho));
+            ->assertSee(basename($caminho))
+            ->assertSee('alt="Pré-visualização da imagem de Teclado Mecânico"', false);
 
         $this->actingAs($user)
             ->get(route('produtos.arquivo', $produto))
@@ -318,7 +342,7 @@ class ProdutoTest extends TestCase
             'valor_venda' => '168.00',
             'categoria_id' => $categoria2->id,
             'quantidade_estoque' => 30,
-            'arquivo' => $this->arquivoPdfValido('novo.pdf'),
+            'arquivo' => $this->arquivoPngValido('novo.png'),
         ])->assertRedirect(route('produtos.index'));
 
         $produto->refresh();

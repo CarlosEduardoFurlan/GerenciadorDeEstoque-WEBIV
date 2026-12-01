@@ -107,18 +107,18 @@
 </div>
 
 <div class="mb-3">
-    <label for="arquivo" class="form-label">Arquivo do produto (opcional)</label>
+    <label for="arquivo" class="form-label">Imagem do produto (opcional)</label>
     <input
         id="arquivo"
         name="arquivo"
         type="file"
-        accept=".jpg,.jpeg,.png,.webp,.pdf"
+        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
         class="form-control @error('arquivo') is-invalid @enderror"
     >
     @error('arquivo')
         <div class="invalid-feedback">{{ $message }}</div>
     @enderror
-    <div class="form-text">Formatos aceitos: JPG, JPEG, PNG, WEBP ou PDF (tamanho máximo: 2 MB).</div>
+    <div class="form-text">Formatos aceitos: JPG, JPEG, PNG ou WEBP (tamanho máximo: 2 MB).</div>
 </div>
 
 @if ($produto->exists && $produto->possuiArquivo())
@@ -132,11 +132,9 @@
                         class="img-thumbnail"
                         style="max-width: 96px; max-height: 96px; object-fit: cover;"
                     >
-                @else
-                    <i class="bi bi-file-earmark-pdf fs-2 text-danger"></i>
                 @endif
                 <div>
-                    <div class="fw-semibold">Arquivo atual anexado</div>
+                    <div class="fw-semibold">Imagem atual anexada</div>
                     <a href="{{ route('produtos.arquivo', $produto) }}" target="_blank" rel="noopener noreferrer">
                         {{ $produto->nomeArquivo() }}
                     </a>
@@ -152,7 +150,7 @@
                     @checked(old('remover_arquivo'))
                     class="form-check-input @error('remover_arquivo') is-invalid @enderror"
                 >
-                <label for="remover_arquivo" class="form-check-label text-danger">Remover arquivo atual</label>
+                <label for="remover_arquivo" class="form-check-label text-danger">Remover imagem atual</label>
                 @error('remover_arquivo')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
