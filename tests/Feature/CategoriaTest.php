@@ -17,11 +17,17 @@ class CategoriaTest extends TestCase
 
     private function criarProdutoTabela(): void
     {
+        if (Schema::hasTable('produto')) {
+            return;
+        }
+
         Schema::create('produto', function (Blueprint $table): void {
             $table->id();
+            $table->string('descricao');
             $table->foreignId('categoria_id')->constrained('categoria')->restrictOnDelete();
             $table->decimal('valor_compra', 12, 2);
             $table->decimal('valor_venda', 12, 2);
+            $table->unsignedInteger('quantidade_estoque')->default(0);
         });
     }
 
@@ -70,9 +76,9 @@ class CategoriaTest extends TestCase
         $primeira = Categoria::create(['descricao' => 'Primeira', 'margem_lucro' => 10]);
         $segunda = Categoria::create(['descricao' => 'Segunda', 'margem_lucro' => 10]);
         DB::table('produto')->insert([
-            ['categoria_id' => $primeira->id, 'valor_compra' => '100.00', 'valor_venda' => '110.00'],
-            ['categoria_id' => $primeira->id, 'valor_compra' => '0.05', 'valor_venda' => '0.06'],
-            ['categoria_id' => $segunda->id, 'valor_compra' => '100.00', 'valor_venda' => '110.00'],
+            ['descricao' => 'Produto 1', 'categoria_id' => $primeira->id, 'valor_compra' => '100.00', 'valor_venda' => '110.00', 'quantidade_estoque' => 10],
+            ['descricao' => 'Produto 2', 'categoria_id' => $primeira->id, 'valor_compra' => '0.05', 'valor_venda' => '0.06', 'quantidade_estoque' => 10],
+            ['descricao' => 'Produto 3', 'categoria_id' => $segunda->id, 'valor_compra' => '100.00', 'valor_venda' => '110.00', 'quantidade_estoque' => 10],
         ]);
 
         $this->actingAs(User::factory()->create())->put(route('categorias.update', $primeira), [
@@ -89,7 +95,7 @@ class CategoriaTest extends TestCase
     {
         $this->criarProdutoTabela();
         $categoria = Categoria::create(['descricao' => 'Antiga', 'margem_lucro' => 10]);
-        DB::table('produto')->insert(['categoria_id' => $categoria->id, 'valor_compra' => '100.00', 'valor_venda' => '111.00']);
+        DB::table('produto')->insert(['descricao' => 'Produto Antigo', 'categoria_id' => $categoria->id, 'valor_compra' => '100.00', 'valor_venda' => '111.00', 'quantidade_estoque' => 5]);
         $this->actingAs(User::factory()->create())->put(route('categorias.update', $categoria), [
             'descricao' => 'Nova', 'margem_lucro' => '10.00',
         ])->assertRedirect(route('categorias.index'));
@@ -106,7 +112,7 @@ class CategoriaTest extends TestCase
     {
         $this->criarProdutoTabela();
         $categoria = Categoria::create(['descricao' => 'Com produto', 'margem_lucro' => 20]);
-        DB::table('produto')->insert(['categoria_id' => $categoria->id, 'valor_compra' => 100, 'valor_venda' => 120]);
+        DB::table('produto')->insert(['descricao' => 'Produto Vinculado', 'categoria_id' => $categoria->id, 'valor_compra' => 100, 'valor_venda' => 120, 'quantidade_estoque' => 5]);
 
         $this->actingAs(User::factory()->create())->delete(route('categorias.destroy', $categoria))
             ->assertRedirect(route('categorias.index'))->assertSessionHas('error');
@@ -118,8 +124,8 @@ class CategoriaTest extends TestCase
         $this->criarProdutoTabela();
         $categoria = Categoria::create(['descricao' => 'Teste de transação', 'margem_lucro' => 10]);
         DB::table('produto')->insert([
-            ['categoria_id' => $categoria->id, 'valor_compra' => '100.00', 'valor_venda' => '110.00'],
-            ['categoria_id' => $categoria->id, 'valor_compra' => '200.00', 'valor_venda' => '220.00'],
+            ['descricao' => 'Produto A', 'categoria_id' => $categoria->id, 'valor_compra' => '100.00', 'valor_venda' => '110.00', 'quantidade_estoque' => 5],
+            ['descricao' => 'Produto B', 'categoria_id' => $categoria->id, 'valor_compra' => '200.00', 'valor_venda' => '220.00', 'quantidade_estoque' => 5],
         ]);
         DB::statement("CREATE TRIGGER impedir_recalculo BEFORE UPDATE ON produto WHEN NEW.valor_venda = 260 BEGIN SELECT RAISE(ABORT, 'falha simulada'); END");
 

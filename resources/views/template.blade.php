@@ -26,6 +26,11 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{{ route('categorias.index') }}">Categorias</a>
                     </li>
+                    @if (Route::has('produtos.index'))
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('produtos.index') }}">Produtos</a>
+                        </li>
+                    @endif
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url('fornecedor/listar') }}">Fornecedores</a>
                     </li>
