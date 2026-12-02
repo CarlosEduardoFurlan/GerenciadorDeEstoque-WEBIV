@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Services\AtualizarMargemCategoria;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Produto extends Model
 {
@@ -31,6 +32,11 @@ class Produto extends Model
     public function categoria(): BelongsTo
     {
         return $this->belongsTo(Categoria::class, 'categoria_id');
+    }
+
+    public function itensCompra(): HasMany
+    {
+        return $this->hasMany(ItemCompra::class);
     }
 
     public static function calcularValorVendaPorMargem(string $valorCompra, string $margemLucro): string
