@@ -12,6 +12,10 @@ use LogicException;
 
 class RegistrarCompraService
 {
+    public function __construct(
+        private readonly AtualizarProdutoAposCompraService $atualizarProdutoAposCompra = new AtualizarProdutoAposCompraService
+    ) {}
+
     public function executar(array $dados): Compra
     {
         return DB::transaction(function () use ($dados): Compra {
@@ -28,6 +32,7 @@ class RegistrarCompraService
             }
 
             $produtos = Produto::query()
+                ->with('categoria')
                 ->whereIn('id', $produtoIds)
                 ->lockForUpdate()
                 ->get()
@@ -57,15 +62,16 @@ class RegistrarCompraService
             ]);
 
             foreach ($itensCalculados as [$produto, $item, $unitarioCentavos, $totalItemCentavos]) {
-                $compra->itens()->create([
+                $itemCompra = $compra->itens()->create([
                     'produto_id' => $produto->id,
                     'quantidade' => $item['quantidade'],
                     'valor_unitario' => self::formatarCentavos($unitarioCentavos),
                     'valor_total' => self::formatarCentavos($totalItemCentavos),
                 ]);
 
+                $this->atualizarProdutoAposCompra->atualizarPorItem($itemCompra, $produto);
+
                 $produto->update([
-                    'valor_compra' => self::formatarCentavos($unitarioCentavos),
                     'quantidade_estoque' => $produto->quantidade_estoque + (int) $item['quantidade'],
                 ]);
             }
