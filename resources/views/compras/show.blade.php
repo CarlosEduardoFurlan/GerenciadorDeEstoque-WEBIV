@@ -34,12 +34,31 @@
     <h2 class="h5 mt-4">Contas a pagar</h2>
     <div class="table-responsive">
         <table class="table table-bordered">
-            <thead><tr><th>Vencimento</th><th>Valor</th><th>Situação</th></tr></thead>
+            <thead>
+                <tr>
+                    <th scope="col">Vencimento</th>
+                    <th scope="col">Valor</th>
+                    <th scope="col">Situação</th>
+                    <th scope="col">Data de pagamento</th>
+                    <th scope="col">Ações</th>
+                </tr>
+            </thead>
             <tbody>
                 @forelse ($compra->contasPagar as $conta)
-                    <tr><td>{{ $conta->data_vencimento->format('d/m/Y') }}</td><td>R$ {{ number_format((float) $conta->valor, 2, ',', '.') }}</td><td>{{ $conta->situacao }}</td></tr>
+                    <tr>
+                        <td>{{ $conta->data_vencimento->format('d/m/Y') }}</td>
+                        <td class="text-nowrap">R$ {{ number_format((float) $conta->valor, 2, ',', '.') }}</td>
+                        <td>{{ $conta->situacao }}</td>
+                        <td>{{ $conta->data_pagamento?->format('d/m/Y') ?? '—' }}</td>
+                        <td>
+                            @if ($conta->podeBaixar())
+                                <a class="btn btn-outline-primary btn-sm text-nowrap"
+                                    href="{{ route('contas-pagar.baixa.form', $conta) }}">Dar baixa</a>
+                            @endif
+                        </td>
+                    </tr>
                 @empty
-                    <tr><td colspan="3" class="text-muted">Nenhuma conta a pagar gerada.</td></tr>
+                    <tr><td colspan="5" class="text-muted">Nenhuma conta a pagar gerada.</td></tr>
                 @endforelse
             </tbody>
         </table>
