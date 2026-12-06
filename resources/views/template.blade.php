@@ -35,6 +35,9 @@
             </li>
                     @endif
                     <li class="nav-item">
+                        <a class="nav-link" href="{{ route('contas-pagar.index') }}">Contas a pagar</a>
+                    </li>
+                    <li class="nav-item">
                         <a class="nav-link" href="{{ url('fornecedor/listar') }}">Fornecedores</a>
                     </li>
                     @if (Route::has('formas-pagamento.index'))

@@ -89,7 +89,7 @@ class RegistrarCompraService
                     'compra_id' => $compra->id,
                     'data_vencimento' => Carbon::parse($compra->data)->addDays($itemForma->dia)->toDateString(),
                     'valor' => self::formatarCentavos($valorParcela),
-                    'situacao' => 'Pendente',
+                    'situacao' => ContaPagar::PENDENTE,
                 ]);
             }
 

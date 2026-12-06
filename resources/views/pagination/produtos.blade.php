@@ -1,4 +1,4 @@
-<nav class="d-flex justify-content-end" aria-label="Paginação de produtos">
+<nav class="d-flex justify-content-end" aria-label="{{ $ariaLabel ?? 'Paginação de produtos' }}">
     <ul class="pagination mb-0">
         @if ($paginator->onFirstPage())
             <li class="page-item disabled" aria-disabled="true">
