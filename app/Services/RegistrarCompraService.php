@@ -13,7 +13,8 @@ use LogicException;
 class RegistrarCompraService
 {
     public function __construct(
-        private readonly AtualizarProdutoAposCompraService $atualizarProdutoAposCompra = new AtualizarProdutoAposCompraService
+        private readonly AtualizarProdutoAposCompraService $atualizarProdutoAposCompra = new AtualizarProdutoAposCompraService,
+        private readonly RegistrarEntradaEstoque $registrarEntradaEstoque = new RegistrarEntradaEstoque
     ) {}
 
     public function executar(array $dados): Compra
@@ -40,6 +41,7 @@ class RegistrarCompraService
 
             $valorTotalCentavos = 0;
             $itensCalculados = [];
+            $itensCompra = [];
 
             foreach ($itens as $item) {
                 $produto = $produtos->get($item['produto_id']);
@@ -70,11 +72,10 @@ class RegistrarCompraService
                 ]);
 
                 $this->atualizarProdutoAposCompra->atualizarPorItem($itemCompra, $produto);
-
-                $produto->update([
-                    'quantidade_estoque' => $produto->quantidade_estoque + (int) $item['quantidade'],
-                ]);
+                $itensCompra[] = $itemCompra;
             }
+
+            $this->registrarEntradaEstoque->registrar($itensCompra, $produtos);
 
             $valorAlocado = 0;
             foreach ($formaPagamento->itens as $indice => $itemForma) {
