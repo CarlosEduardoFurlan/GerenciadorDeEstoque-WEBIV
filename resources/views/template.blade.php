@@ -40,6 +40,11 @@
                     <li class="nav-item">
                         <a class="nav-link" href="{{ url('fornecedor/listar') }}">Fornecedores</a>
                     </li>
+                    @if (Route::has('clientes.index'))
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('clientes.index') }}">Clientes</a>
+                        </li>
+                    @endif
                     @if (Route::has('formas-pagamento.index'))
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('formas-pagamento.index') }}">Formas de Pagamento</a>
