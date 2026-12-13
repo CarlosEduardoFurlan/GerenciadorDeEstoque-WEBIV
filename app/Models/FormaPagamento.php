@@ -32,4 +32,9 @@ class FormaPagamento extends Model
     {
         return $this->hasMany(Compra::class);
     }
+
+    public function vendas(): HasMany
+    {
+        return $this->hasMany(Venda::class);
+    }
 }

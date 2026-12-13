@@ -3,11 +3,11 @@
 namespace Tests\Feature;
 
 use App\Models\Cliente;
+use App\Models\FormaPagamento;
 use App\Models\User;
-use Illuminate\Database\Schema\Blueprint;
+use App\Models\Venda;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class ClienteTest extends TestCase
@@ -237,25 +237,30 @@ class ClienteTest extends TestCase
         $this->actingAs($user)->delete('/clientes/99999')->assertNotFound();
     }
 
-    public function test_exclusao_e_bloqueada_defensivamente_quando_existem_vinculos_em_venda_ou_conta_receber(): void
+    public function test_exclusao_e_bloqueada_quando_existem_vendas_e_contas_a_receber(): void
     {
         $user = User::factory()->create();
         $clienteComVenda = $this->criarCliente(['nome' => 'Cliente com Venda']);
         $clienteComConta = $this->criarCliente(['nome' => 'Cliente com Conta']);
         $clienteLivre = $this->criarCliente(['nome' => 'Cliente Livre']);
 
-        Schema::create('venda', function (Blueprint $table): void {
-            $table->id();
-            $table->foreignId('cliente_id')->constrained('cliente')->restrictOnDelete();
-        });
-
-        Schema::create('conta_receber', function (Blueprint $table): void {
-            $table->id();
-            $table->foreignId('cliente_id')->constrained('cliente')->restrictOnDelete();
-        });
-
-        DB::table('venda')->insert(['cliente_id' => $clienteComVenda->id]);
-        DB::table('conta_receber')->insert(['cliente_id' => $clienteComConta->id]);
+        $forma = FormaPagamento::create(['descricao' => 'À vista', 'numero_parcelas' => 1]);
+        $dadosVenda = [
+            'documento' => 'VD-001',
+            'forma_pagamento_id' => $forma->id,
+            'data' => '2026-12-13',
+            'valor' => '10.00',
+        ];
+        Venda::create([...$dadosVenda, 'chave_registro' => (string) Str::uuid(), 'cliente_id' => $clienteComVenda->id]);
+        $vendaComConta = Venda::create([
+            ...$dadosVenda, 'chave_registro' => (string) Str::uuid(), 'cliente_id' => $clienteComConta->id,
+        ]);
+        $vendaComConta->contasReceber()->create([
+            'documento' => $vendaComConta->documento,
+            'cliente_id' => $clienteComConta->id,
+            'data_vencimento' => $vendaComConta->data,
+            'valor' => $vendaComConta->valor,
+        ]);
 
         $this->actingAs($user)
             ->delete(route('clientes.destroy', $clienteComVenda))

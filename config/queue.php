@@ -44,6 +44,16 @@ return [
             'after_commit' => false,
         ],
 
+        'vendas' => [
+            'driver' => 'database',
+            // Deve usar a mesma conexão da transação de registro da venda.
+            'connection' => null,
+            'table' => 'jobs',
+            'queue' => 'vendas',
+            'retry_after' => 90,
+            'after_commit' => false,
+        ],
+
         'beanstalkd' => [
             'driver' => 'beanstalkd',
             'host' => env('BEANSTALKD_QUEUE_HOST', 'localhost'),

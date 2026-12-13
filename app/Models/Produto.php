@@ -39,6 +39,11 @@ class Produto extends Model
         return $this->hasMany(ItemCompra::class);
     }
 
+    public function itensVenda(): HasMany
+    {
+        return $this->hasMany(ItemVenda::class);
+    }
+
     public static function calcularValorVendaPorMargem(string $valorCompra, string $margemLucro): string
     {
         return AtualizarMargemCategoria::calcularPreco($valorCompra, $margemLucro);

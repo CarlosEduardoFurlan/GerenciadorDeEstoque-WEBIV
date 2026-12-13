@@ -86,6 +86,10 @@ class FormaPagamentoController extends Controller
 
     public function destroy(FormaPagamento $formaPagamento): RedirectResponse
     {
+        if ($formaPagamento->vendas()->exists()) {
+            return to_route('formas-pagamento.index')->with('error', 'Esta forma de pagamento está vinculada a uma venda e não pode ser excluída.');
+        }
+
         DB::transaction(fn () => $formaPagamento->delete());
 
         return to_route('formas-pagamento.index')
