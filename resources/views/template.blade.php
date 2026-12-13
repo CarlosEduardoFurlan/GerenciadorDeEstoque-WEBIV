@@ -45,6 +45,9 @@
                             <a class="nav-link" href="{{ route('clientes.index') }}">Clientes</a>
                         </li>
                     @endif
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ route('vendas.index') }}">Vendas</a>
+                    </li>
                     @if (Route::has('formas-pagamento.index'))
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('formas-pagamento.index') }}">Formas de Pagamento</a>

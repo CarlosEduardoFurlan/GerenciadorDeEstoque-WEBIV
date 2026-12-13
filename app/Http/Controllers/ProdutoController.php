@@ -124,6 +124,10 @@ class ProdutoController extends Controller
 
     public function destroy(Produto $produto): RedirectResponse
     {
+        if ($produto->itensVenda()->exists()) {
+            return to_route('produtos.index')->with('error', 'Este produto está vinculado a uma venda e não pode ser excluído.');
+        }
+
         $arquivoAnterior = $produto->arquivo;
 
         DB::transaction(function () use ($produto): void {

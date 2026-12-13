@@ -7,6 +7,7 @@ use App\Http\Controllers\ContaPagarController;
 use App\Http\Controllers\FormaPagamentoController;
 use App\Http\Controllers\FornecedorController;
 use App\Http\Controllers\ProdutoController;
+use App\Http\Controllers\VendaController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -33,6 +34,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/compras/nova', [CompraController::class, 'create'])->name('compras.create');
     Route::post('/compras', [CompraController::class, 'store'])->name('compras.store');
     Route::get('/compras/{compra}', [CompraController::class, 'show'])->name('compras.show');
+
+    Route::get('/vendas', [VendaController::class, 'index'])->name('vendas.index');
+    Route::get('/vendas/nova', [VendaController::class, 'create'])->name('vendas.create');
+    Route::post('/vendas', [VendaController::class, 'store'])->name('vendas.store');
+    Route::get('/vendas/{venda}', [VendaController::class, 'show'])->name('vendas.show');
 
     Route::get('/contas-pagar', [ContaPagarController::class, 'index'])->name('contas-pagar.index');
     Route::get('/contas-pagar/{contaPagar}/baixa', [ContaPagarController::class, 'formularioBaixa'])->name('contas-pagar.baixa.form');
