@@ -4,6 +4,7 @@ use App\Http\Controllers\CategoriaController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\CompraController;
 use App\Http\Controllers\ContaPagarController;
+use App\Http\Controllers\ContaReceberController;
 use App\Http\Controllers\FormaPagamentoController;
 use App\Http\Controllers\FornecedorController;
 use App\Http\Controllers\ProdutoController;
@@ -39,6 +40,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/vendas/nova', [VendaController::class, 'create'])->name('vendas.create');
     Route::post('/vendas', [VendaController::class, 'store'])->name('vendas.store');
     Route::get('/vendas/{venda}', [VendaController::class, 'show'])->name('vendas.show');
+
+    Route::get('/contas-receber/relatorio', [ContaReceberController::class, 'relatorio'])->name('contas-receber.relatorio');
+    Route::get('/contas-receber', [ContaReceberController::class, 'index'])->name('contas-receber.index');
+    Route::get('/contas-receber/{contaReceber}/baixa', [ContaReceberController::class, 'formularioBaixa'])->name('contas-receber.baixa.form');
+    Route::patch('/contas-receber/{contaReceber}/baixa', [ContaReceberController::class, 'baixar'])->name('contas-receber.baixa');
 
     Route::get('/contas-pagar', [ContaPagarController::class, 'index'])->name('contas-pagar.index');
     Route::get('/contas-pagar/{contaPagar}/baixa', [ContaPagarController::class, 'formularioBaixa'])->name('contas-pagar.baixa.form');

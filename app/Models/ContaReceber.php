@@ -20,6 +20,19 @@ class ContaReceber extends Model
         ];
     }
 
+    public function podeBaixar(): bool
+    {
+        return $this->data_pagamento === null;
+    }
+
+    public function baixar(string $dataPagamento): bool
+    {
+        return $this->newQuery()
+            ->whereKey($this->getKey())
+            ->whereNull('data_pagamento')
+            ->update(['data_pagamento' => $dataPagamento]) === 1;
+    }
+
     public function cliente(): BelongsTo
     {
         return $this->belongsTo(Cliente::class);
