@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Models\FormaPagamento;
 use Illuminate\Foundation\Http\FormRequest;
 
 class CompraRequest extends FormRequest
@@ -24,21 +23,6 @@ class CompraRequest extends FormRequest
             'itens.*.quantidade' => ['required', 'integer', 'min:1'],
             'itens.*.valor_unitario' => ['required', 'numeric', 'gt:0', 'max:9999999999.99', 'decimal:0,2'],
         ];
-    }
-
-    public function withValidator($validator): void
-    {
-        $validator->after(function ($validator): void {
-            $formaId = $this->input('forma_pagamento_id');
-            $itens = $this->input('itens', []);
-
-            if ($formaId && is_array($itens)) {
-                $quantidadeParcelas = FormaPagamento::withCount('itens')->find($formaId)?->itens_count;
-                if ($quantidadeParcelas !== null && count($itens) !== $quantidadeParcelas) {
-                    $validator->errors()->add('itens', 'A quantidade de itens deve ser igual ao número de parcelas.');
-                }
-            }
-        });
     }
 
     public function messages(): array
