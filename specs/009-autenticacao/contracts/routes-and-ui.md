@@ -13,4 +13,4 @@
 | POST | `/logout` | `logout` | autenticado | sessão encerrada |
 | GET | `/` | `dashboard` | autenticado | navegação aos cadastros |
 
-As rotas existentes de fornecedores e formas de pagamento permanecem no middleware `auth`. Formulários usam CSRF, mensagens de validação e Bootstrap 5. A tela de login oferece links de cadastro e recuperação; o menu autenticado oferece ação de saída via POST.
+As rotas existentes de fornecedores e formas de pagamento permanecem no middleware `auth`. Formulários usam CSRF, mensagens de validação em português junto aos campos e Bootstrap 5. O cadastro informa quando o e-mail já está em uso e quando a confirmação da senha não corresponde, sem alerta geral de erros. Falhas de autenticação e de recuperação de senha também usam mensagens em português. A tela de login oferece links de cadastro e recuperação; o menu autenticado oferece ação de saída via POST.

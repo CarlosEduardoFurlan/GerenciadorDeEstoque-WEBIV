@@ -58,6 +58,18 @@ class CompraTest extends TestCase
         return $forma->load('itens');
     }
 
+    public function test_formulario_de_compra_disponibiliza_o_preco_atual_do_produto_para_preencher_o_valor_unitario(): void
+    {
+        $user = User::factory()->create();
+        $categoria = Categoria::create(['descricao' => 'Matéria-prima', 'margem_lucro' => '20.00']);
+        $produto = $this->criarProduto($categoria, ['descricao' => 'Café', 'valor_compra' => '12.35']);
+
+        $this->actingAs($user)->get('/compras/nova')
+            ->assertOk()
+            ->assertSee('data-valor-compra="12.35"', false)
+            ->assertSee("addEventListener('change'", false);
+    }
+
     public function test_rotas_de_compras_exigem_autenticacao(): void
     {
         $this->get('/compras')->assertRedirect('/login');

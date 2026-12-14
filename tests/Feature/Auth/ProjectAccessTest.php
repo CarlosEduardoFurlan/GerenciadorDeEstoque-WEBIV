@@ -43,4 +43,13 @@ class ProjectAccessTest extends TestCase
         $this->assertDatabaseCount('users', 1);
         $this->assertGuest();
     }
+
+    public function test_invalid_login_has_a_clear_message(): void
+    {
+        $this->from('/login')->post('/login', [
+            'email' => 'naoexiste@example.com',
+            'password' => 'senha-incorreta',
+        ])->assertRedirect('/login')
+            ->assertSessionHasErrors(['email' => 'As credenciais informadas não conferem.']);
+    }
 }

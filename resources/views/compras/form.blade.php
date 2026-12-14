@@ -16,7 +16,7 @@
         <div id="itens-compra">
             @foreach(old('itens', $itens) as $indice => $item)
                 <div class="row g-3 mb-2 item-compra">
-                    <div class="col-md-5"><label class="form-label">Produto</label><select class="form-select" name="itens[{{ $indice }}][produto_id]"><option value="">Selecione</option>@foreach($produtos as $produto)<option value="{{ $produto->id }}" @selected(($item['produto_id'] ?? '') == $produto->id)>{{ $produto->descricao }} (estoque: {{ $produto->quantidade_estoque }})</option>@endforeach</select></div>
+                    <div class="col-md-5"><label class="form-label">Produto</label><select class="form-select produto-compra" name="itens[{{ $indice }}][produto_id]"><option value="">Selecione</option>@foreach($produtos as $produto)<option value="{{ $produto->id }}" data-valor-compra="{{ $produto->valor_compra }}" @selected(($item['produto_id'] ?? '') == $produto->id)>{{ $produto->descricao }} (estoque: {{ $produto->quantidade_estoque }})</option>@endforeach</select></div>
                     <div class="col-md-3"><label class="form-label">Quantidade</label><input class="form-control" type="number" min="1" name="itens[{{ $indice }}][quantidade]" value="{{ $item['quantidade'] ?? '' }}"></div>
                     <div class="col-md-3"><label class="form-label">Valor unitário</label><input class="form-control" type="number" min="0.01" step="0.01" name="itens[{{ $indice }}][valor_unitario]" value="{{ $item['valor_unitario'] ?? '' }}"></div>
                 </div>
@@ -32,6 +32,14 @@
         (() => {
             const forma = document.getElementById('forma_pagamento_id');
             const container = document.getElementById('itens-compra');
+
+            container.addEventListener('change', (event) => {
+                if (!event.target.matches('.produto-compra')) return;
+
+                const valorCompra = event.target.selectedOptions[0]?.dataset.valorCompra || '';
+                const campoValor = event.target.closest('.item-compra').querySelector('input[name$="[valor_unitario]"]');
+                campoValor.value = valorCompra;
+            });
 
             function ajustarItens() {
                 const parcelas = Number(forma.selectedOptions[0]?.dataset.parcelas || 1);
