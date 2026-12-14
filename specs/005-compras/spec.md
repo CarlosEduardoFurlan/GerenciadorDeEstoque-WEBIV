@@ -6,6 +6,7 @@
 
 ## Clarifications
 
+- A quantidade de linhas de produtos da compra é independente do número de parcelas. A forma de pagamento divide o valor total da compra em parcelas; cada linha representa um produto distinto.
 - O valor de compra do produto passa a ser o último `valor_unitario` informado na compra.
 - O `dia` do item da forma de pagamento representa dias corridos após a data da compra.
 - Deve existir um item de forma de pagamento para cada parcela; a porcentagem de cada item define o valor da conta a pagar.
@@ -23,7 +24,7 @@ Como usuário autenticado, quero registrar uma compra com fornecedor, documento,
 1. Dados válidos criam a compra, seus itens e o valor total calculado pela soma de quantidade × valor unitário.
 2. Cada produto comprado tem o estoque acrescido e o valor de compra substituído pelo último valor unitário informado.
 3. A forma de pagamento cria uma conta a pagar para cada item de parcelamento, com valor proporcional, vencimento por dias corridos e situação `Pendente`.
-4. Dados ausentes, valores não positivos, quantidade inválida, fornecedor/produto/forma inexistente ou itens sem correspondência com a forma rejeitam a operação sem alterações parciais.
+4. Dados ausentes, valores não positivos, quantidade inválida, fornecedor/produto/forma inexistente, produto repetido ou forma de pagamento inválida rejeitam a operação sem alterações parciais. A quantidade de produtos pode ser diferente da quantidade de parcelas.
 
 ### US2 — Consultar compras (P2)
 
@@ -42,7 +43,7 @@ Como usuário autenticado, quero listar compras paginadas e visualizar seus iten
 - **FR-003**: O valor total da compra deve ser a soma dos valores totais dos itens, sem aceitar total informado pelo cliente.
 - **FR-004**: Ao salvar, atualizar atomicamente `produto.valor_compra` e somar `produto.quantidade_estoque`.
 - **FR-005**: Gerar uma conta a pagar por item da forma de pagamento, usando `compra.valor × porcentagem / 100`, vencimento `data + dia`, documento da compra, fornecedor e situação `Pendente`.
-- **FR-006**: Validar que a quantidade de itens da compra corresponde ao número de parcelas e que a forma possui itens válidos.
+- **FR-006**: Validar que a forma de pagamento possui um item válido por parcela e percentuais que somam 100%; a quantidade de linhas de produtos da compra é independente do parcelamento.
 - **FR-007**: Listar compras com paginação de 10 registros e exibir estado vazio e resumo em português.
 - **FR-008**: Exigir autenticação e validação backend em todas as operações.
 - **FR-009**: Permanecer restrita ao registro/consulta de compras e aos efeitos necessários de 006, 007 e 008; baixa de contas a pagar será futura.
@@ -52,6 +53,7 @@ Como usuário autenticado, quero listar compras paginadas e visualizar seus iten
 - Quantidade zero, negativa ou decimal deve ser rejeitada.
 - Valores monetários zero, negativos ou com mais de duas casas devem ser rejeitados.
 - Produto repetido em dois itens deve ser rejeitado para evitar atualização ambígua.
+- Uma compra pode ter um produto e várias parcelas, ou vários produtos e uma parcela; as parcelas são calculadas sobre o total da compra.
 - Falha durante a criação de conta ou atualização de produto deve reverter compra, itens, estoque, custo e contas.
 - Percentuais monetários devem preservar centavos; a última parcela recebe o ajuste de arredondamento para que a soma seja exatamente o total.
 

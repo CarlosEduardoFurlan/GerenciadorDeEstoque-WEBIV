@@ -28,8 +28,13 @@ class RegistrarCompraService
                 throw new LogicException('Uma compra não pode repetir produtos.');
             }
 
-            if (count($itens) !== $formaPagamento->itens->count()) {
-                throw new LogicException('A quantidade de itens deve ser igual ao número de parcelas.');
+            $percentuaisCentavos = $formaPagamento->itens
+                ->map(fn ($itemForma): int => self::centavos($itemForma->porcentagem));
+
+            if ($formaPagamento->itens->count() !== $formaPagamento->numero_parcelas
+                || $percentuaisCentavos->contains(fn (int $percentual): bool => $percentual < 0 || $percentual > 10_000)
+                || $percentuaisCentavos->sum() !== 10_000) {
+                throw new LogicException('A forma de pagamento deve ter um item válido por parcela e percentuais que somam 100%.');
             }
 
             $produtos = Produto::query()
