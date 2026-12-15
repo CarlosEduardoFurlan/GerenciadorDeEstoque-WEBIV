@@ -22,7 +22,8 @@
             </div>
             <div class="mb-3">
                 <label for="password_confirmation" class="form-label">Confirmar senha</label>
-                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required class="form-control">
+                <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" required class="form-control @error('password') is-invalid @enderror">
+                @error('password') <div class="invalid-feedback">{{ $message }}</div> @enderror
             </div>
             <button type="submit" class="btn btn-primary">Criar conta</button>
         </form>
